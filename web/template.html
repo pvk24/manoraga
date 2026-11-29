@@ -209,6 +209,7 @@ function checkChange(it) {
     const rec = it.record || {}, kr = it.kind !== 'raaga';
     const need = kr ? ['title', 'raaga', 'composer', 'language'] : ['name', 'type', 'arohana', 'avarohana'];
     const missing = need.filter(f => !String(rec[f] || '').trim()); if (missing.length) return 'missing ' + missing.join(', ');
+    if (!kr && !['melakarta', 'janya'].includes(lc(rec.type))) return "a raaga's type must be melakarta or janya";
     for (const n of it.new_moods || []) { const e = newMoodError(n, MOODS); if (e) return e; }
     if (!(it.sources || []).length || !it.sources.every(trustedUrl)) return 'needs at least one source, all on ' + TRUSTED_SITES.join(', ');
     if (String(it.evidence || '').trim().length < 20) return 'needs evidence quoted from the source';

@@ -31,7 +31,9 @@ def import_export(store: ProposalStore, data: dict) -> list[dict]:
         return [{"error": f"not a ManoRaga suggestions export (expected format {FORMAT})"}]
     seen = _imported(store)
     report = []
-    for it in data.get("items", []):
+    # New raagas first, so a song in a raaga added in the same export can follow it (order otherwise kept).
+    items = sorted(data.get("items", []), key=lambda it: not (it.get("type") == "addition" and it.get("kind") == "raaga"))
+    for it in items:
         pid_page = str(it.get("id", ""))
         label = it.get("record", {}).get("title") or it.get("record", {}).get("name") or it.get("item_name") or it.get("name") or "?"
         row = {"page_id": pid_page, "item": label, "page_status": it.get("status", "pending")}

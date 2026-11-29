@@ -220,7 +220,7 @@ def test_additions_need_trusted_sources_and_evidence(tmp_path):
     assert "error" in tb.run("propose_addition", {"kind": "krithi", "record": rec, "sources": ["https://example.com/x"], "evidence": ev})
     assert "error" in tb.run("propose_addition", {"kind": "krithi", "record": rec, "sources": ["http://karnatik.com/c1256.shtml"], "evidence": ev})
     assert "error" in tb.run("propose_addition", {"kind": "krithi", "record": rec, "sources": ["https://karnatik.com/c1256.shtml"], "evidence": "trust me"})
-    assert "error" in tb.run("propose_addition", {"kind": "krithi", "record": {**rec, "raaga": "Varali"}, "sources": ["https://karnatik.com/c1256.shtml"], "evidence": ev})
+    assert "error" in tb.run("propose_addition", {"kind": "krithi", "record": {**rec, "raaga": "Zorbulu"}, "sources": ["https://karnatik.com/c1256.shtml"], "evidence": ev})
     assert "error" in tb.run("propose_addition", {"kind": "krithi", "record": {**rec, "title": "Nagumomu"}, "sources": ["https://karnatik.com/c1256.shtml"], "evidence": ev})
     src = ["https://karnatik.com/c1256.shtml"]
     dev = {"kind": "krithi", "record": {**rec, "moods": ["devotional_reflective"]}, "sources": src, "evidence": ev}

@@ -205,6 +205,8 @@ class ProposalStore:
             missing = [f for f in ("name", "type", "arohana", "avarohana") if not str(record.get(f, "")).strip()]
             if missing:
                 return {"error": f"missing {missing}; use the source's values, never guess"}
+            if str(record["type"]).strip().lower() not in ("melakarta", "janya"):
+                return {"error": "a raaga's type must be melakarta or janya"}
             if cat.resolve_raaga(record["name"]) and cat.resolve_raaga(record["name"]).name.lower() == record["name"].lower():
                 return {"error": f"raaga '{record['name']}' is already in the catalogue"}
         new_moods = [dict(n) for n in new_moods or []]

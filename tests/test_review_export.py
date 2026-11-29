@@ -236,3 +236,20 @@ def test_owner_can_create_a_mood_while_reviewing(tmp_path):
     from carnatic.tools import Toolbox
     recs = Toolbox(cat, ProfileStore(tmp_path / "u.db"), "u").run("recommend", {"moods": ["festive_wedding"]})["recommendations"]
     assert recs[0]["krithis"][0]["title"] == "Zz Wedding Test"
+
+
+def test_import_adds_new_raagas_before_their_songs(tmp_path):
+    """A song listed before its new raaga in the export still imports in one pass; a raaga's type is melakarta/janya."""
+    raaga = {"id": "p:r", "type": "addition", "kind": "raaga", "status": "applied", "sources": [SRC], "evidence": "x" * 25,
+             "record": {"name": "Zzraga", "type": "janya", "parent": "Kalyani", "arohana": "S R2 G3 P D2 S", "avarohana": "S D2 P G3 R2 S"}}
+    song = {"id": "p:s", "type": "addition", "kind": "krithi", "status": "applied", "sources": [SRC], "evidence": "x" * 25,
+            "record": {"title": "Zz Song", "raaga": "Zzraga", "composer": "c", "language": "Tamil", "tala": "Adi"}}
+    bad = {**raaga, "id": "p:b", "record": {**raaga["record"], "name": "Zzbadtype", "type": "raaga"}}
+    shutil.copytree(DATA_DIR, tmp_path / "data")
+    store = ProposalStore(tmp_path / "p.db", tmp_path / "data")
+    rep = {r["page_id"]: r["result"] for r in import_export(store, {"format": "manoraga-suggestions/1", "items": [song, raaga, bad]})}
+    assert rep["p:s"].startswith("approved") and rep["p:r"].startswith("approved")
+    assert "melakarta or janya" in rep["p:b"]
+    page = json.loads(subprocess.run(["node", str(ROOT / "tests" / "js_apply_runner.js")], capture_output=True, text=True,
+                                     input=json.dumps({"html": build(write=False), "items": [bad]}), check=True).stdout)
+    assert "melakarta or janya" in page["results"][0]["error"]
