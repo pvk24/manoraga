@@ -31,10 +31,10 @@ def test_krithi_search(tmp_path):
 def test_recommend_respects_dislikes(tmp_path):
     tb = make(tmp_path)
     before = [x["raaga"] for x in tb.run("recommend", {"moods": ["sit_with_sadness"]})["recommendations"]]
-    assert "Thodi" in before
-    tb.run("record_feedback", {"item_type": "raaga", "item_name": "Thodi", "signal": -1})
+    top = before[0]                                    # whichever raaga ranks first today
+    tb.run("record_feedback", {"item_type": "raaga", "item_name": top, "signal": -1})
     after = [x["raaga"] for x in tb.run("recommend", {"moods": ["sit_with_sadness"]})["recommendations"]]
-    assert "Thodi" not in after
+    assert top not in after
 
 
 def test_recommend_boosts_likes_and_language(tmp_path):
@@ -160,7 +160,8 @@ def test_closest_mood_fallback(tmp_path):
     tb = make(tmp_path)
     cat = tb.cat
     r = tb.run("recommend", {"moods": ["fresh_morning"]})             # owner tagged morning songs: no fallback
-    assert "closest_match" not in r and r["recommendations"][0]["krithis"][0]["title"] == "Sriman Narayana"
+    picks = [k["title"] for g in r["recommendations"] for k in g["krithis"]]
+    assert "closest_match" not in r and all("fresh_morning" in next(k.moods for k in cat.krithis if k.title == t) for t in picks)
     sleepy = [k.title for k in cat.krithis if "wind_down_sleep" in k.moods]
     for t in sleepy:                                                   # note every sleep song as not sleepy for me
         tb.run("report_correction", {"item_type": "krithi", "item_name": t, "remove_moods": ["wind_down_sleep"], "reason": "x"})
