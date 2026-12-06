@@ -13,7 +13,7 @@ Brings what the owner accepted or added in the chat page's Review panel into `da
    - `db_whoami` gives the owner id.
    - Save `suggestions/<owner id>` to `/tmp/imp/box.json` and `curation/decisions` to `/tmp/imp/decisions.json`, exactly as stored. Note the decisions version.
 3. **Import:** `python scripts/import_box.py /tmp/imp/box.json /tmp/imp/decisions.json`. It runs the page's own export code and imports the result. Read every result line; an error means the entry didn't apply (report it, don't force it).
-4. **Mark them exported:** for every id in `exported_ids`, set `"exported": true` in `curation/decisions` with db_write (`set` the whole document, `ifVersion` from step 2; re-read and retry if the version changed). Then the Review panel stops offering them for export.
+4. **Mark them exported:** one db_write `merge` on `curation/decisions` with `{"decisions": {"<id>": {"exported": true}, ...}}` for every id in `exported_ids`, `ifVersion` from step 2 (merge is deep, so the rest of each decision is kept; re-read and retry if the version changed). Read the document back to check.
 5. **Ship it** (skip if nothing changed in `data/`):
    - `python scripts/build_web.py`, then `python -m pytest -q`. It must pass before you commit: check its exit code (don't pipe it into `tail` without `set -o pipefail`). If `test_eval_cases` fails, an imported song was an eval's example of a missing song: swap that eval to another song that's genuinely missing (verified on a trusted site) and update `absent_from_catalogue`.
    - Commit with message "Import suggestion box: <names>" and push to main.
